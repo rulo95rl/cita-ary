@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Una pregunta importante ❤️</title>
 
 <style>
@@ -12,25 +13,25 @@
     padding:0;
     box-sizing:border-box;
 }
-
-body{
+   body{
     font-family:Arial, Helvetica, sans-serif;
     background:linear-gradient(135deg,#ff8c42,#ffb347);
     min-height:100vh;
+    padding:20px;
     display:flex;
     justify-content:center;
     align-items:center;
-    overflow:hidden;
+    overflow-x:hidden;
 }
 
 .container{
     background:white;
-    padding:35px;
+    padding:25px;
     border-radius:25px;
     text-align:center;
-    width:90%;
+    width:100%;
     max-width:550px;
-    box-shadow:0 15px 40px rgba(0,0,0,0.25);
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
     z-index:2;
 }
 
@@ -148,13 +149,72 @@ input,textarea{
         transform:scale(1.08);
     }
 }
+@media (max-width:768px){
 
+    .container{
+        padding:20px;
+    }
+
+    h1{
+        font-size:1.6rem;
+    }
+
+    h2{
+        font-size:1.2rem;
+    }
+
+    .mensaje{
+        font-size:1.4rem;
+    }
+
+    button{
+        width:100%;
+        margin-bottom:15px;
+    }
+
+    .botones{
+        height:150px;
+    }
+
+    #si{
+        margin-right:0;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .container{
+        padding:15px;
+        border-radius:18px;
+    }
+
+    h1{
+        font-size:1.3rem;
+    }
+
+    h2{
+        font-size:1rem;
+    }
+
+    p{
+        font-size:.95rem;
+    }
+
+    input,
+    textarea,
+    button{
+        font-size:16px;
+    }
+
+}
 </style>
 </head>
 <body>
 
 <audio id="musica" loop>
-    <source src="me_enamore" type="audio/mpeg">
+    <source src="me_enamore.mp3" type="audio/mpeg">
+
 </audio>
 
 <div class="container">
@@ -208,33 +268,38 @@ Enviar respuesta ❤️
 <script>
 
 const btnNo = document.getElementById('no');
+    if(window.innerWidth < 768){
+    btnNo.style.display = "none";
+}
 
 btnNo.addEventListener('mouseover', moverBoton);
 btnNo.addEventListener('click', moverBoton);
 
 function moverBoton(){
 
-    const ancho = window.innerWidth - 150;
-    const alto = window.innerHeight - 100;
+    const ancho =
+        window.innerWidth - btnNo.offsetWidth - 20;
+
+    const alto =
+        window.innerHeight - btnNo.offsetHeight - 20;
 
     btnNo.style.position = "fixed";
-    btnNo.style.left = Math.random() * ancho + "px";
-    btnNo.style.top = Math.random() * alto + "px";
+
+    btnNo.style.left =
+        Math.max(0, Math.random() * ancho) + "px";
+
+    btnNo.style.top =
+        Math.max(0, Math.random() * alto) + "px";
 }
 
 const btnSi = document.getElementById('si');
-
-btnSi.addEventListener('click',()=>{
-
-    document.getElementById('pregunta').style.display='none';
-    document.getElementById('formulario').style.display='block';
-
-    const musica = document.getElementById('musica');
 
 btnSi.addEventListener('click', () => {
 
     document.getElementById('pregunta').style.display = 'none';
     document.getElementById('formulario').style.display = 'block';
+
+    const musica = document.getElementById('musica');
 
     musica.volume = 0.5;
 
@@ -242,22 +307,6 @@ btnSi.addEventListener('click', () => {
         .catch(error => console.log(error));
 
     lanzarConfeti();
-});
-    lanzarConfeti();
-});
-
-document.getElementById('citaForm')
-.addEventListener('submit',(e)=>{
-
-    e.preventDefault();
-
-    alert(
-`❤️ ¡Perfecto!
-
-Ya tenemos una cita preciosota corazon naranjita.
-
-Ahora solo falta esperar ese día especial. 🥰`
-    );
 
 });
 
@@ -317,6 +366,55 @@ function lanzarConfeti(){
         },5000);
     }
 }
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+
+emailjs.init({
+    publicKey: "3-FVFiKj7e1_Ni3Tl"
+});
+
+document.getElementById('citaForm')
+.addEventListener('submit', async function(e){
+
+    e.preventDefault();
+
+    const fecha =
+        this.querySelector('input[type="date"]').value;
+
+    const hora =
+        this.querySelector('input[type="time"]').value;
+
+    const comida =
+        this.querySelector('textarea').value;
+
+    try {
+
+        await emailjs.send(
+            "service_kpv47qm",
+            "template_r56b5sw",
+            {
+                fecha: fecha,
+                hora: hora,
+                comida: comida
+            }
+        );
+
+        alert("❤️ ¡Respuesta enviada correctamente! ❤️");
+
+        this.reset();
+
+    } catch(error) {
+
+        console.error(error);
+
+        alert("Error al enviar la respuesta.");
+
+    }
+
+});
 
 </script>
 
